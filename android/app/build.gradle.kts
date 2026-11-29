@@ -1,7 +1,29 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+// Подпись релиза берётся из окружения (RAT_KEYSTORE, RAT_STORE_PASSWORD,
+// RAT_KEY_ALIAS, RAT_KEY_PASSWORD) или из keystore.properties в корне android/
+// (файл в .gitignore). Без ключа release собирается неподписанным — репозиторий
+// остаётся чистым, а сборка не падает у того, у кого ключа нет.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) FileInputStream(f).use { load(it) }
+}
+
+fun signingValue(env: String, key: String): String? =
+    System.getenv(env) ?: keystoreProps.getProperty(key)
+
+val storePathValue = signingValue("RAT_KEYSTORE", "storeFile")
+val storePassValue = signingValue("RAT_STORE_PASSWORD", "storePassword")
+val keyAliasValue = signingValue("RAT_KEY_ALIAS", "keyAlias")
+val keyPassValue = signingValue("RAT_KEY_PASSWORD", "keyPassword")
+val hasSigning = storePathValue != null && storePassValue != null &&
+    keyAliasValue != null && keyPassValue != null && file(storePathValue).exists()
 
 android {
     namespace = "ru.ratnext.mobile"
@@ -15,11 +37,22 @@ android {
         versionName = "0.1.0"
     }
 
-    // Снимок экрана первого экрана запрещён. На время разработки debug-сборка
-    // разрешает его; проверить запрет можно сборкой с -PallowScreenshots=false.
+    // Снимок экрана первого экрана запрещён всегда, кроме debug-сборки:
+    // в ней можно разрешить -PallowScreenshots=true для отладки вёрстки.
     val allowScreenshots = providers.gradleProperty("allowScreenshots")
         .map(String::toBoolean)
         .getOrElse(true)
+
+    signingConfigs {
+        if (hasSigning) {
+            create("release") {
+                storeFile = file(storePathValue!!)
+                storePassword = storePassValue
+                keyAlias = keyAliasValue
+                keyPassword = keyPassValue
+            }
+        }
+    }
 
     buildTypes {
         getByName("debug") {
@@ -28,6 +61,7 @@ android {
         getByName("release") {
             isMinifyEnabled = false
             buildConfigField("boolean", "ALLOW_SCREENSHOTS", "false")
+            if (hasSigning) signingConfig = signingConfigs.getByName("release")
         }
     }
 

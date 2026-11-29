@@ -23,3 +23,8 @@ spikes/**/out/
 dist/
 .clippy_*.txt
 .rat_check.txt
+
+# --- Подпись Android (локально) ---
+android/keystore.properties
+.keys/
+
