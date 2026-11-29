@@ -122,6 +122,12 @@ $env:ANDROID_HOME = "C:\Users\<user>\AppData\Local\Android\Sdk"
 # APK: app\build\outputs\apk\debug\app-debug.apk
 ```
 
+## Обновления без магазина
+
+Приложение проверяет новую версию само: тянет подписанный манифест из `updates/android/latest.json`, проверяет подпись ECDSA P-256 вшитым публичным ключом, сверяет SHA-256 и сертификат APK с установленным и отдаёт файл системе через `PackageInstaller`. Строка «Обновление …» на экране подключения — ручная проверка, автопроверка идёт раз в сутки.
+
+Выпуск новой версии: поднять `versionCode`, собрать `assembleRelease`, положить APK в релиз `android-v<версия>`, затем `pwsh -File tools\make-update-manifest.ps1 -Apk … -VersionCode N -VersionName X.Y.Z` и закоммитить `updates/android/latest.json` с подписью. Подробности — `docs/updates.md`.
+
 ## Безопасность
 
 В текущей версии протокола **нет шифрования и аутентификации**: relay передаёт байты
