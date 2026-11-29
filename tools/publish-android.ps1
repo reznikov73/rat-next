@@ -187,14 +187,14 @@ if ($apksigner) {
 
 # --- коммит версии и пуш --------------------------------------------------
 
-function Push-WithToken([string]$remote) {
+function Push-WithToken([string]$remote, [string]$refspec = 'main') {
     # Credential helper на этой машине зависает, поэтому пушим разовым URL.
     if ($remote -eq 'origin') {
-        & git push "https://x-access-token:$ghToken@github.com/$ghRepo.git" main --no-progress
+        & git -C $repoRoot push "https://x-access-token:$ghToken@github.com/$ghRepo.git" $refspec --no-progress --force
     } else {
-        & git push "https://$($gvRepo.Split('/')[0]):$gvToken@gitverse.ru/$gvRepo.git" main --no-progress
+        & git -C $repoRoot push "https://$($gvRepo.Split('/')[0]):$gvToken@gitverse.ru/$gvRepo.git" $refspec --no-progress --force
     }
-    if ($LASTEXITCODE -ne 0) { Fail "git push $remote не удался" }
+    if ($LASTEXITCODE -ne 0) { Fail "git push $remote $refspec не удался" }
 }
 
 Step 'Коммичу версию'
@@ -207,6 +207,12 @@ Push-WithToken 'origin'
 Push-WithToken 'gitverse'
 
 $commit = (& git -C $repoRoot rev-parse HEAD).Trim()
+
+Step 'Ставлю тег и пушу его в оба репозитория'
+& git -C $repoRoot tag -f $tag $commit
+if ($LASTEXITCODE -ne 0) { Fail 'не удалось поставить тег' }
+Push-WithToken 'origin' "refs/tags/$tag"
+Push-WithToken 'gitverse' "refs/tags/$tag"
 
 # --- релизы ---------------------------------------------------------------
 
@@ -289,16 +295,14 @@ Step 'Генерирую подписанный манифест'
     -OutDir (Join-Path $repoRoot 'updates/android') -KeyPath $updateKey
 if ($LASTEXITCODE -ne 0) { Fail 'манифест не сгенерирован' }
 
-Step 'Коммичу манифест и пушу'
+Step 'Коммичу манифест'
 & git -C $repoRoot add updates/android/latest.json updates/android/latest.json.sig
 & git -C $repoRoot commit -q -m "android: манифест обновления $VersionName ($versionCode)"
 if ($LASTEXITCODE -ne 0) { Note 'манифест не изменился — продолжаю' }
+
+Step 'Пушу main после манифеста'
 Push-WithToken 'origin'
 Push-WithToken 'gitverse'
-
-Step 'Пушу тег в GitVerse'
-& git -C $repoRoot push "https://$($gvRepo.Split('/')[0]):$gvToken@gitverse.ru/$gvRepo.git" "refs/tags/$tag" --no-progress
-if ($LASTEXITCODE -ne 0) { Note 'тег не ушёл — релиз на GitVerse уже создан по main' }
 
 Write-Host ''
 Step "Готово: $VersionName ($versionCode)"
