@@ -25,6 +25,18 @@ val keyPassValue = signingValue("RAT_KEY_PASSWORD", "keyPassword")
 val hasSigning = storePathValue != null && storePassValue != null &&
     keyAliasValue != null && keyPassValue != null && file(storePathValue).exists()
 
+// Публичный ключ проверки манифеста обновлений (ECDSA P-256, base64 DER).
+// Файл update-pubkey.txt лежит рядом с settings.gradle.kts и коммитится:
+// без него сборка просто не умеет проверять обновления.
+val updatePubKey = rootProject.file("update-pubkey.txt")
+    .let { if (it.exists()) it.readText().trim() else "" }
+
+// Адрес подписанного манифеста. Можно переопределить при сборке:
+//   .\gradlew.bat assembleRelease -PupdateManifestUrl=https://...
+val updateManifestUrl = providers.gradleProperty("updateManifestUrl").getOrElse(
+    "https://raw.githubusercontent.com/reznikov73/rat-next/main/updates/android/latest.json",
+)
+
 android {
     namespace = "ru.ratnext.mobile"
     compileSdk = 35
@@ -35,6 +47,9 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+
+        buildConfigField("String", "UPDATE_PUBKEY", "\"$updatePubKey\"")
+        buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateManifestUrl\"")
     }
 
     // Снимок экрана первого экрана запрещён всегда, кроме debug-сборки:

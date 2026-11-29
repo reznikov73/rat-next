@@ -49,6 +49,7 @@ import ru.ratnext.mobile.proto.CursorState
 import ru.ratnext.mobile.proto.Monitor
 import ru.ratnext.mobile.session.KeyMap
 import ru.ratnext.mobile.session.SessionController
+import ru.ratnext.mobile.update.UpdateController
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.round
@@ -72,6 +73,7 @@ class MainActivity : Activity(), SessionController.Listener, SessionOverlay.List
     private lateinit var statsView: TextView
     private lateinit var stateView: TextView
     private lateinit var statusView: TextView
+    private lateinit var updateRow: TextView
     private lateinit var relayEdit: EditText
     private lateinit var idEdit: EditText
     private lateinit var chipsRow: LinearLayout
@@ -210,6 +212,15 @@ class MainActivity : Activity(), SessionController.Listener, SessionOverlay.List
         if (intent?.getBooleanExtra("agent", false) == true) {
             root.post { openAgentPanel() }
         }
+
+        // Обновления проверяем в фоне, не чаще раза в сутки и без диалогов,
+        // если обновления нет или сеть недоступна.
+        UpdateController.autoCheck(this)
+    }
+
+    private fun refreshUpdateRow() {
+        if (!::updateRow.isInitialized) return
+        updateRow.text = "Обновление ${BuildConfig.VERSION_NAME} · ${UpdateController.statusLine(this)}"
     }
 
     override fun onDestroy() {
@@ -227,6 +238,8 @@ class MainActivity : Activity(), SessionController.Listener, SessionOverlay.List
         if (::agentPanel.isInitialized && agentPanel.visibility == View.VISIBLE) {
             agentPanel.refreshAccessibility()
         }
+        // Пока активность была в фоне, установка могла завершиться — обновляем строку.
+        refreshUpdateRow()
     }
 
     override fun onPause() {
@@ -353,6 +366,20 @@ class MainActivity : Activity(), SessionController.Listener, SessionOverlay.List
             gravity = Gravity.START
         }
         panel.addView(version, linearParams(width = contentWidth(), top = dp(6)))
+
+        // Обновление: одна строка со статусом последней проверки/установки.
+        // Сама проверка, загрузка и установка живут в UpdateController.
+        updateRow = TextView(this).apply {
+            setTextColor(Color.parseColor("#2E6BFF"))
+            textSize = 12f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding(0, dp(10), 0, dp(2))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { UpdateController.check(this@MainActivity) }
+        }
+        refreshUpdateRow()
+        panel.addView(updateRow, linearParams(width = contentWidth(), top = 0))
 
         return panel
     }

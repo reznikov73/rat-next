@@ -1,0 +1,12 @@
+{
+  "versionCode": 1,
+  "versionName": "0.1.0",
+  "apkUrl": "https://github.com/reznikov73/rat-next/releases/download/android-v0.1.0/rat-next-android-0.1.0.apk",
+  "sha256": "cffbc642bfe11da17bc4bac319036250199e0bf78cad731794099740b7c10351",
+  "size": 743993,
+  "notes": "Первый публичный выпуск.",
+  "channel": "stable",
+  "rollout": 100,
+  "minSupportedVersionCode": 0,
+  "publishedAt": "2026-11-29T16:26:32Z"
+}
