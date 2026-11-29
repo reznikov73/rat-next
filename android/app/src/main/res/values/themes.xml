@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#2E6BFF</item>
+        <item name="android:statusBarColor">#0E1114</item>
+        <item name="android:navigationBarColor">#0B0E11</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <!-- Диалоги в той же палитре, что панели и кнопки. -->
+        <item name="android:alertDialogTheme">@style/DarkDialog</item>
+    </style>
+
+    <style name="DarkDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+        <item name="android:colorAccent">#2E6BFF</item>
+        <item name="android:textColorPrimary">#E6EDF3</item>
+        <item name="android:textColorSecondary">#9AA5B1</item>
+        <item name="android:textColorHint">#6B7785</item>
+        <item name="android:colorControlNormal">#7A8694</item>
+        <item name="android:colorControlActivated">#2E6BFF</item>
+    </style>
+</resources>

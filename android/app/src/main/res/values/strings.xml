@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rat Next</string>
+    <string name="accessibility_label">Rat Next — управление</string>
+    <string name="accessibility_description">Передаёт касания, свайпы и прокрутку с подключённого компьютера на этот телефон. Содержимое экрана не читается и не сохраняется.</string>
+</resources>

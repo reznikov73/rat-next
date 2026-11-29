@@ -1,0 +1,31 @@
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Среда разработки
+.idea/
+.vscode/
+*.hprof
+
+# Рабочий мусор отладки (дампы ui, кадры, журналы прогонов)
+.zwork/
+/ui_*.xml
+/shot_*.png
+/blob-device.bin
+/probe*.png
+/*_frame*.png
+*.log
+*.h264
+tools/test.h264
+
+# Служебное
+Thumbs.db
+desktop.ini
