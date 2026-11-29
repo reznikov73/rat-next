@@ -93,7 +93,16 @@ object ApkInstaller {
     }
 
     /** Открывает сессию установки; результат придёт в [InstallResultReceiver]. */
-    fun install(context: Context, apk: File) {
+    fun install(context: Context, apk: File, targetVersionCode: Int) {
+        // Запоминаем, что именно ставим: система убивает процесс при установке,
+        // и финальный результат до получателя может не дойти — тогда об успехе
+        // приложение узнает само по новому versionCode.
+        context.getSharedPreferences(InstallResultReceiver.PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(InstallResultReceiver.KEY_PENDING_VERSION, targetVersionCode)
+            .putLong(InstallResultReceiver.KEY_PENDING_AT, System.currentTimeMillis())
+            .apply()
+
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)

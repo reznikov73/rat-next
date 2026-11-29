@@ -28,6 +28,23 @@ object UpdateController {
     /** Строка состояния под кнопкой обновления на экране подключения. */
     fun statusLine(context: Context): String {
         val prefs = context.getSharedPreferences(InstallResultReceiver.PREFS, Context.MODE_PRIVATE)
+
+        // Установка могла пройти без нашего участия: система убивает процесс,
+        // и финальный статус теряется. Тогда итог виден по versionCode.
+        val pending = prefs.getInt(InstallResultReceiver.KEY_PENDING_VERSION, 0)
+        if (pending > 0) {
+            val now = currentVersionCode(context)
+            if (now >= pending) {
+                prefs.edit()
+                    .putString(InstallResultReceiver.KEY_LAST_RESULT, "Обновление установлено")
+                    .putLong(InstallResultReceiver.KEY_LAST_RESULT_AT, System.currentTimeMillis())
+                    .remove(InstallResultReceiver.KEY_PENDING_VERSION)
+                    .remove(InstallResultReceiver.KEY_PENDING_AT)
+                    .apply()
+                return "Обновление установлено"
+            }
+        }
+
         val lastResult = prefs.getString(InstallResultReceiver.KEY_LAST_RESULT, null)
         val at = prefs.getLong(InstallResultReceiver.KEY_LAST_RESULT_AT, 0L)
         if (lastResult != null && System.currentTimeMillis() - at < 24L * 60 * 60 * 1000) {
@@ -132,7 +149,7 @@ object UpdateController {
                 checkCertificate(activity, apk)
                 activity.runOnUiThread {
                     progress.setMessage("Установка…")
-                    ApkInstaller.install(activity, apk)
+                    ApkInstaller.install(activity, apk, manifest.versionCode)
                     progress.dismiss()
                 }
             } catch (e: Exception) {
