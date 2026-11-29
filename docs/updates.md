@@ -56,32 +56,46 @@ APK: компрометация хостинга не должна давать 
 
 ## Как выпустить версию
 
+Одна команда делает всё: правит `versionCode`/`versionName`, собирает подписанный
+APK, создаёт релизы на GitHub и GitVerse с ассетом, генерирует подписанный
+манифест, коммитит и пушит в обе площадки.
+
+```
+pwsh -File tools\publish-android.ps1 -Notes "Что нового в этой версии"
+```
+
+Версия поднимается сама (0.1.3 → 0.1.4); вручную — `-VersionName 0.2.0`.
+Полезные ключи: `-DryRun` (показать план), `-MinSupported N` (ниже этой версии
+приложение требует обновиться без «Позже»), `-Rollout 30` (поэтапная раскатка),
+`-Channel beta`, `-NoBuild` (взять готовый APK из `_dist`).
+
+Повторный запуск с той же версией безопасен: релиз обновляется, ассет
+заменяется, тег переставляется.
+
+### Что нужно один раз положить вне репозитория
+
+`E:\Work\VSC\_secrets\ratnext\` (путь меняется переменной `RAT_SECRETS`):
+
+| файл | что это |
+|---|---|
+| `ratnext.jks`, `password.txt` | ключ подписи APK и пароль |
+| `update-key.pk8` | закрытый ключ подписи манифеста |
+| `github-token.txt` | PAT GitHub с правом `contents: write` |
+| `gitverse-token.txt` | токен GitVerse |
+
+Токены можно задать и переменными `RAT_GITHUB_TOKEN` / `RAT_GITVERSE_TOKEN`.
+В репозиторий они не попадают.
+
+### Ручной порядок (если скрипт недоступен)
+
 1. Поднять `versionCode`/`versionName` в `android/app/build.gradle.kts`.
-2. Собрать подписанный APK:
-
-```
-cd android
-$env:RAT_KEYSTORE='E:\Work\VSC\_secrets\ratnext\ratnext.jks'
-$env:RAT_STORE_PASSWORD=(Get-Content 'E:\Work\VSC\_secrets\ratnext\password.txt' -Raw).Trim()
-$env:RAT_KEY_ALIAS='ratnext'
-$env:RAT_KEY_PASSWORD=$env:RAT_STORE_PASSWORD
-.\gradlew.bat assembleRelease
-```
-
+2. Собрать подписанный APK: `cd android`, задать `RAT_KEYSTORE`,
+   `RAT_STORE_PASSWORD`, `RAT_KEY_ALIAS`, `RAT_KEY_PASSWORD`, затем
+   `.\gradlew.bat assembleRelease`.
 3. Положить APK в релиз (GitHub и GitVerse) с тегом `android-v<версия>`.
-4. Сгенерировать манифест и подпись:
-
-```
-pwsh -File tools\make-update-manifest.ps1 `
-  -Apk ..\_dist\rat-next-android-0.1.1.apk `
-  -VersionCode 2 -VersionName 0.1.1 `
-  -Notes "Исправлено …" `
-  -MinSupported 1
-```
-
+4. `pwsh -File tools\make-update-manifest.ps1 -Apk … -VersionCode N -VersionName X.Y.Z -Notes "…"`.
 5. Закоммитить `updates/android/latest.json` и `latest.json.sig`, запушить в обе
    площадки. Приложение увидит версию в течение суток (или сразу — по кнопке).
-
 ## Адрес манифеста
 
 По умолчанию:
