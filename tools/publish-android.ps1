@@ -1,4 +1,4 @@
-# Выпуск Android-версии одной командой: сборка → релизы GitHub и GitVerse →
+﻿# Выпуск Android-версии одной командой: сборка → релизы GitHub и GitVerse →
 # подписанный манифест обновлений → пуш.
 #
 # Примеры:
@@ -181,8 +181,9 @@ $apksigner = Get-ChildItem -Path (Join-Path $env:ANDROID_HOME 'build-tools') -Di
 if ($apksigner) {
     $verify = & $apksigner verify --print-certs $apk 2>&1
     if ($LASTEXITCODE -ne 0) { Fail "APK не подписан: $verify" }
-    $cert = ($verify | Select-String -Pattern 'Signer #1 certificate DN: (.*)').Matches.Groups[1].Value
-    Note "сертификат: $cert"
+    $certMatch = $verify | Select-String -Pattern 'certificate DN: (.*)' | Select-Object -First 1
+    if (-not $certMatch) { Fail "не удалось прочитать сертификат APK: $verify" }
+    Note "сертификат: $($certMatch.Matches.Groups[1].Value)"
 }
 
 # --- коммит версии и пуш --------------------------------------------------
@@ -198,7 +199,7 @@ function Push-WithToken([string]$remote, [string]$refspec = 'main') {
 }
 
 Step 'Коммичу версию'
-& git -C $repoRoot add -A
+& git -C $repoRoot add -- android updates
 & git -C $repoRoot commit -q -m "android: $VersionName"
 if ($LASTEXITCODE -ne 0) { Note 'нечего коммитить — продолжаю' }
 

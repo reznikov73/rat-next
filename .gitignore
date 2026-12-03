@@ -28,3 +28,11 @@ dist/
 android/keystore.properties
 .keys/
 
+
+# --- Личные и инфраструктурные файлы: не публиковать ---
+memory/
+.openclaw/
+.openclaw-attachments/
+.zwork/
+docs/TASK_WOL_KEENETIC.md
+Отчёт-*.md
