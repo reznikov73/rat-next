@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
 
 /// Публичный адрес relay, который вводят клиенты Rat Next.
-pub const DEFAULT_PUBLIC: &str = "194.37.254.233:8889";
+pub const DEFAULT_PUBLIC: &str = "193.7.203.222:8889";
 /// Адрес, на котором relay принимает подключения.
 pub const DEFAULT_LISTEN: &str = "0.0.0.0:8889";
 /// Порт relay по умолчанию.

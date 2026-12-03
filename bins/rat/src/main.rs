@@ -542,7 +542,7 @@ mod store {
         }
     }
 
-    pub const DEFAULT_RELAY: &str = "194.37.254.233:8889";
+    pub const DEFAULT_RELAY: &str = "193.7.203.222:8889";
 
     #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default)]
     #[serde(rename_all = "snake_case")]
@@ -884,7 +884,7 @@ mod store {
 
         #[test]
         fn relay_address_gets_default_port() {
-            assert_eq!(normalize_relay("194.37.254.233"), "194.37.254.233:8889");
+            assert_eq!(normalize_relay("193.7.203.222"), "193.7.203.222:8889");
             assert_eq!(normalize_relay(""), DEFAULT_RELAY);
             assert_eq!(normalize_relay("relay.example:9000"), "relay.example:9000");
             assert_eq!(normalize_relay("relay.example:bad"), "relay.example:bad");
@@ -4193,7 +4193,7 @@ mod ui {
                             Some("Некорректный порт локального приёма (1–65535)".to_string());
                     } else if self.settings_mode == ConnectionMode::Internet && !valid_relay {
                         self.settings_error = Some(
-                            "Укажите адрес relay в формате host:порт, например 194.37.254.233:8889"
+                            "Укажите адрес relay в формате host:порт, например 193.7.203.222:8889"
                                 .to_string(),
                         );
                     } else {
