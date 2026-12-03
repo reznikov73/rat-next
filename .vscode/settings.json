@@ -28,5 +28,11 @@
       "args": ["-NoExit", "-ExecutionPolicy", "Bypass", "-Command", ". '${workspaceFolder}\\scripts\\devshell.ps1'"]
     }
   },
-  "terminal.integrated.defaultProfile.windows": "Rat devshell (cargo+MSVC)"
+  "terminal.integrated.defaultProfile.windows": "Rat devshell (cargo+MSVC)",
+
+  // === Отключаем Java-расширения — проект на Rust ===
+  "extensions.ignoreRecommendations": true,
+  "java.home": null,
+  "gigacode.new.language": "ru",
+  "gigacode.new.languageCommitMessage": "ru"
 }

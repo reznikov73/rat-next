@@ -78,7 +78,7 @@
       "program": "${workspaceFolder}\\target\\debug\\rat-agent.exe",
       "args": ["--listen", "0.0.0.0:55140"],
       "cwd": "${workspaceFolder}",
-      "preLaunchTask": "build: agent (debug, ffmpeg)",
+      "preLaunchTask": "Сборка: агент (debug)",
       "console": "integratedTerminal"
     },
     {
@@ -88,7 +88,17 @@
       "program": "${workspaceFolder}\\target\\debug\\rat-viewer.exe",
       "args": ["--connect", "127.0.0.1:55140"],
       "cwd": "${workspaceFolder}",
-      "preLaunchTask": "build: viewer (debug, ffmpeg)",
+      "preLaunchTask": "Сборка: вьюер (debug)",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Прод: Rat Next (debug)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}\\target\\debug\\rat.exe",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Сборка: Rat Next (debug)",
       "console": "integratedTerminal"
     }]
 }
