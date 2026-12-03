@@ -1,4 +1,4 @@
-import java.io.FileInputStream
+﻿import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -6,10 +6,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Подпись релиза берётся из окружения (RAT_KEYSTORE, RAT_STORE_PASSWORD,
-// RAT_KEY_ALIAS, RAT_KEY_PASSWORD) или из keystore.properties в корне android/
-// (файл в .gitignore). Без ключа release собирается неподписанным — репозиторий
-// остаётся чистым, а сборка не падает у того, у кого ключа нет.
+// РџРѕРґРїРёСЃСЊ СЂРµР»РёР·Р° Р±РµСЂС‘С‚СЃСЏ РёР· РѕРєСЂСѓР¶РµРЅРёСЏ (RAT_KEYSTORE, RAT_STORE_PASSWORD,
+// RAT_KEY_ALIAS, RAT_KEY_PASSWORD) РёР»Рё РёР· keystore.properties РІ РєРѕСЂРЅРµ android/
+// (С„Р°Р№Р» РІ .gitignore). Р‘РµР· РєР»СЋС‡Р° release СЃРѕР±РёСЂР°РµС‚СЃСЏ РЅРµРїРѕРґРїРёСЃР°РЅРЅС‹Рј вЂ” СЂРµРїРѕР·РёС‚РѕСЂРёР№
+// РѕСЃС‚Р°С‘С‚СЃСЏ С‡РёСЃС‚С‹Рј, Р° СЃР±РѕСЂРєР° РЅРµ РїР°РґР°РµС‚ Сѓ С‚РѕРіРѕ, Сѓ РєРѕРіРѕ РєР»СЋС‡Р° РЅРµС‚.
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) FileInputStream(f).use { load(it) }
@@ -25,13 +25,13 @@ val keyPassValue = signingValue("RAT_KEY_PASSWORD", "keyPassword")
 val hasSigning = storePathValue != null && storePassValue != null &&
     keyAliasValue != null && keyPassValue != null && file(storePathValue).exists()
 
-// Публичный ключ проверки манифеста обновлений (ECDSA P-256, base64 DER).
-// Файл update-pubkey.txt лежит рядом с settings.gradle.kts и коммитится:
-// без него сборка просто не умеет проверять обновления.
+// РџСѓР±Р»РёС‡РЅС‹Р№ РєР»СЋС‡ РїСЂРѕРІРµСЂРєРё РјР°РЅРёС„РµСЃС‚Р° РѕР±РЅРѕРІР»РµРЅРёР№ (ECDSA P-256, base64 DER).
+// Р¤Р°Р№Р» update-pubkey.txt Р»РµР¶РёС‚ СЂСЏРґРѕРј СЃ settings.gradle.kts Рё РєРѕРјРјРёС‚РёС‚СЃСЏ:
+// Р±РµР· РЅРµРіРѕ СЃР±РѕСЂРєР° РїСЂРѕСЃС‚Рѕ РЅРµ СѓРјРµРµС‚ РїСЂРѕРІРµСЂСЏС‚СЊ РѕР±РЅРѕРІР»РµРЅРёСЏ.
 val updatePubKey = rootProject.file("update-pubkey.txt")
     .let { if (it.exists()) it.readText().trim() else "" }
 
-// Адрес подписанного манифеста. Можно переопределить при сборке:
+// РђРґСЂРµСЃ РїРѕРґРїРёСЃР°РЅРЅРѕРіРѕ РјР°РЅРёС„РµСЃС‚Р°. РњРѕР¶РЅРѕ РїРµСЂРµРѕРїСЂРµРґРµР»РёС‚СЊ РїСЂРё СЃР±РѕСЂРєРµ:
 //   .\gradlew.bat assembleRelease -PupdateManifestUrl=https://...
 val updateManifestUrl = providers.gradleProperty("updateManifestUrl").getOrElse(
     "https://raw.githubusercontent.com/reznikov73/rat-next/main/updates/android/latest.json",
@@ -45,15 +45,15 @@ android {
         applicationId = "ru.ratnext.mobile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.4"
 
         buildConfigField("String", "UPDATE_PUBKEY", "\"$updatePubKey\"")
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$updateManifestUrl\"")
     }
 
-    // Снимок экрана первого экрана запрещён всегда, кроме debug-сборки:
-    // в ней можно разрешить -PallowScreenshots=true для отладки вёрстки.
+    // РЎРЅРёРјРѕРє СЌРєСЂР°РЅР° РїРµСЂРІРѕРіРѕ СЌРєСЂР°РЅР° Р·Р°РїСЂРµС‰С‘РЅ РІСЃРµРіРґР°, РєСЂРѕРјРµ debug-СЃР±РѕСЂРєРё:
+    // РІ РЅРµР№ РјРѕР¶РЅРѕ СЂР°Р·СЂРµС€РёС‚СЊ -PallowScreenshots=true РґР»СЏ РѕС‚Р»Р°РґРєРё РІС‘СЂСЃС‚РєРё.
     val allowScreenshots = providers.gradleProperty("allowScreenshots")
         .map(String::toBoolean)
         .getOrElse(true)
@@ -81,7 +81,7 @@ android {
     }
 
     buildFeatures {
-        // BuildConfig.VERSION_NAME / BUILD_TYPE показываются на экране подключения.
+        // BuildConfig.VERSION_NAME / BUILD_TYPE РїРѕРєР°Р·С‹РІР°СЋС‚СЃСЏ РЅР° СЌРєСЂР°РЅРµ РїРѕРґРєР»СЋС‡РµРЅРёСЏ.
         buildConfig = true
     }
 
@@ -96,6 +96,6 @@ android {
 }
 
 dependencies {
-    // Только платформенные API Android: AndroidX не используется намеренно,
-    // чтобы сборка не тянула лишние зависимости (см. README).
+    // РўРѕР»СЊРєРѕ РїР»Р°С‚С„РѕСЂРјРµРЅРЅС‹Рµ API Android: AndroidX РЅРµ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РЅР°РјРµСЂРµРЅРЅРѕ,
+    // С‡С‚РѕР±С‹ СЃР±РѕСЂРєР° РЅРµ С‚СЏРЅСѓР»Р° Р»РёС€РЅРёРµ Р·Р°РІРёСЃРёРјРѕСЃС‚Рё (СЃРј. README).
 }
