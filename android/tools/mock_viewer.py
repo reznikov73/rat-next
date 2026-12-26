@@ -8,7 +8,7 @@
 Всё строго по docs/agent-mode-protocol.md; формат не додумывается.
 
 Пример:
-    python tools/mock_viewer.py --relay 193.7.203.222:8889 --id 123456 \
+    python tools/mock_viewer.py --relay 103.7.54.11:8889 --id 123456 \
         --seconds 15 --out agent_stream.h264
 """
 

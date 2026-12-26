@@ -1,7 +1,7 @@
 import socket, sys
 def probe(rid):
     try:
-        s = socket.create_connection(("193.7.203.222", 8889), timeout=8)
+        s = socket.create_connection(("103.7.54.11", 8889), timeout=8)
         s.sendall(("CONNECT %s\n" % rid).encode())
         s.settimeout(6)
         data = b""

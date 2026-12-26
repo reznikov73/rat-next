@@ -1257,7 +1257,7 @@ class MainActivity : Activity(), SessionController.Listener, SessionOverlay.List
 
     private companion object {
         const val TAG = "RatNext"
-        const val DEFAULT_RELAY = "193.7.203.222:8889"
+        const val DEFAULT_RELAY = "103.7.54.11:8889"
         const val HISTORY_MAX = 8
         const val VK_BACK = 0x08
         /** Запрос системного диалога согласия на захват экрана. */

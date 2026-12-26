@@ -92,7 +92,7 @@ rat-relay.exe            # или systemctl start rat-relay, см. linux/
 ```
 rat.exe --install-service          # служба, доступна с загрузки
 # либо разово:
-rat.exe --relay 193.7.203.222:8889 --device-id 123456
+rat.exe --relay 103.7.54.11:8889 --device-id 123456
 ```
 
 **Оператор**: `rat.exe`, вьюер → «+ Добавить машину» → ID агента.

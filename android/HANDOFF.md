@@ -45,7 +45,7 @@
 
 Агент нашёлся на этой же машине: `E:\Program Files\Rat Next\rat.exe`
 (pid 5756, сессия 1; служба `RatNext` — pid 4148 в сессии 0), ID `772762`,
-relay `193.7.203.222:8889`, `auto_allow: true`. Он был зарегистрирован на
+relay `103.7.54.11:8889`, `auto_allow: true`. Он был зарегистрирован на
 relay и принял клиента без подтверждения (`[guard] подключение разрешено
 без подтверждения (интернет)` в `rat.log`).
 
@@ -139,7 +139,7 @@ null. Из-за этого первый прогон выглядел как «�
 ```powershell
 adb -s 1587e983 install -r app\build\outputs\apk\debug\app-debug.apk
 adb -s 1587e983 shell am start -S -n ru.ratnext.mobile/.ui.MainActivity `
-  --es relay 193.7.203.222:8889 --es device_id 772762
+  --es relay 103.7.54.11:8889 --es device_id 772762
 ```
 
 `-S` обязателен, если приложение уже запущено: `onNewIntent` не обрабатывается,
@@ -174,7 +174,7 @@ adb connect 192.168.5.148:5555      # первый раз может не усп
 adb devices -l                      # появится 192.168.5.148:5555 device
 adb -s 192.168.5.148:5555 install -r app\build\outputs\apk\debug\app-debug.apk
 adb -s 192.168.5.148:5555 shell am start -S -n ru.ratnext.mobile/.ui.MainActivity `
-  --es relay 193.7.203.222:8889 --es device_id 772762
+  --es relay 103.7.54.11:8889 --es device_id 772762
 ```
 
 Проверено по Wi-Fi полностью: установка APK, запуск, `logcat`, `screencap`, `uiautomator`
@@ -520,7 +520,7 @@ JDK 21 уже стоит (`E:\toolchain\jdk\jdk-21.0.13+9`), Gradle 8.11.1 и AG
 ```powershell
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 adb shell am start -n ru.ratnext.mobile/.ui.MainActivity `
-  --es relay 193.7.203.222:8889 --es device_id 123456
+  --es relay 103.7.54.11:8889 --es device_id 123456
 ```
 
 Дополнительные extra (для тестов/автоматизации):
@@ -534,7 +534,7 @@ adb shell am start -n ru.ratnext.mobile/.ui.MainActivity `
 
 ```powershell
 # 1. mock-агент регистрируется на relay и ждёт вьюера
-python tools\mock_agent.py --relay 193.7.203.222:8889 --id 123456 --stream tools\test.h264
+python tools\mock_agent.py --relay 103.7.54.11:8889 --id 123456 --stream tools\test.h264
 
 # 2. затем запустить приложение (см. выше) — оно подключится к 123456
 ```
@@ -811,7 +811,7 @@ $ff = python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"
 1. `adb devices` — эмулятор на месте? Если нет: команда из §6.
 2. `Get-Content E:\Work\VSC\rat-next-android\mock_agent.log -Tail 5` — mock жив?
    Если нет: команда из §5.
-3. `adb shell am start -n ru.ratnext.mobile/.ui.MainActivity --es relay 193.7.203.222:8889 --es device_id 123456`
+3. `adb shell am start -n ru.ratnext.mobile/.ui.MainActivity --es relay 103.7.54.11:8889 --es device_id 123456`
    (для живого агента на этой машине — `--es device_id 772762`); для файлов добавить
    `--es files_path "E:/TMP/rat-test"`.
 4. `adb logcat -s RatNext:V` — должны появиться «Surface привязан», «relay: подключено»,
@@ -823,7 +823,7 @@ $ff = python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"
    `rat.log` после разрыва сессии (`input: … injected=N`).
 6. Агент-режим: `adb shell am start -S -n ru.ratnext.mobile/.ui.MainActivity --ez agent true`
    → «НАЧАТЬ ТРАНСЛЯЦИЮ» → в портретном диалоге «Транслировать»; приложение
-   через 2 с уйдёт в фон. С ПК: `python tools\mock_viewer.py --relay 193.7.203.222:8889 --id 333254 --seconds 10 --ping`
+   через 2 с уйдёт в фон. С ПК: `python tools\mock_viewer.py --relay 103.7.54.11:8889 --id 333254 --seconds 10 --ping`
    → ждать «первый кадр сразу IDR+SPS+PPS: True» и `VERDICT: OK`.
    Ввод: добавить `--tap-at "25638,36974"` (иконка погоды на рабочем столе)
    или `--key 8` (назад). Если служба доступности после переустановки APK

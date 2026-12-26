@@ -7,7 +7,7 @@
 и разбор канала ввода.
 
 Пример:
-    python tools/mock_agent.py --relay 193.7.203.222:8889 --id 123456 \
+    python tools/mock_agent.py --relay 103.7.54.11:8889 --id 123456 \
         --stream tools/test.h264
 """
 
@@ -280,7 +280,7 @@ def read_loop(sock: socket.socket, send, stop: threading.Event, stats: dict):
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--relay", default="193.7.203.222:8889")
+    parser.add_argument("--relay", default="103.7.54.11:8889")
     parser.add_argument("--id", required=True)
     parser.add_argument("--stream", required=True)
     parser.add_argument("--fps", type=float, default=30.0)

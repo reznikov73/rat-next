@@ -175,7 +175,7 @@ python3 linux/relay-smoke.py 127.0.0.1:8889 # полный тест проток
 
 ```json
 {
-  "public_addr": "193.7.203.222:8889",
+  "public_addr": "103.7.54.11:8889",
   "listen_addr": "0.0.0.0:8889"
 }
 ```

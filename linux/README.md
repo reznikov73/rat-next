@@ -64,7 +64,7 @@ linux/install-linux-shortcut.sh
 
 ```bash
 # Адрес relay, порт по умолчанию 8889.
-python3 linux/relay-smoke.py 193.7.203.222:8889
+python3 linux/relay-smoke.py 103.7.54.11:8889
 ```
 
 Тест проверяет полный цикл: `WHO` → `ERR OFFLINE`, `REG` → `OK`,
