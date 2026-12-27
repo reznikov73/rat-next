@@ -1,12 +1,12 @@
 {
-  "versionCode": 5,
-  "versionName": "0.1.4",
-  "apkUrl": "https://github.com/reznikov73/rat-next/releases/download/android-v0.1.4/rat-next-android-0.1.4.apk",
-  "sha256": "c5640b1c3f6a1a9b55d9b9036497fc91ecfad57b52bd4a6f2fd0eb61cf184638",
-  "size": 756193,
-  "notes": "Техническое обновление: та же функциональность, что в 0.1.3, собрана заново и подписана тем же ключом. Проверка конвейера выпуска.",
+  "versionCode": 6,
+  "versionName": "0.1.5",
+  "apkUrl": "https://github.com/reznikov73/rat-next/releases/download/android-v0.1.5/rat-next-android-0.1.5.apk",
+  "sha256": "127950f15d4a400425fc19e8ba4b6ed2fba241a9ae8b987d2d14eaa9d155c2da",
+  "size": 756185,
+  "notes": "Адрес сервера по умолчанию: 103.7.54.11:8889 (старый сервер выведен из эксплуатации). Если приложение не обновилось само — «Проверить обновления» в настройках.",
   "channel": "stable",
   "rollout": 100,
   "minSupportedVersionCode": 0,
-  "publishedAt": "2026-12-03T19:16:21Z"
+  "publishedAt": "2026-12-27T04:03:29Z"
 }
