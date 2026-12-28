@@ -1,8 +1,8 @@
 # Rat Next — полная сборка: инструкция для агента
 
 Назначение: любой агент, читая этот файл, может собрать **всё** без дополнительных
-вопросов. Проверено на этой машине 2026-12-28 (портатив, Linux-relay — собраны;
-установщик и APK — порядок подтверждён, артефакты на момент написания отсутствуют).
+вопросов. Проверено на этой машине 2026-12-28 (портатив, Linux-relay, установщик и
+debug-APK — собраны; подписанный release-APK ждёт секретов владельца).
 
 Дополнение к [docs/BUILD_RELEASE_SKILL.md](docs/BUILD_RELEASE_SKILL.md) — там же правила
 коммитов. Источники: [README.md](README.md), [docs/updates.md](docs/updates.md),
@@ -55,6 +55,11 @@ $env:ANDROID_HOME = 'C:\Users\Administrator\AppData\Local\Android\Sdk'
   JDK 24 Gradle 8.11.1 тоже не поддерживает — использовать именно JDK 17.
 - SDK: platforms `android-34`/`android-35` (нужен 35), build-tools 34/35/37, лицензия принята — есть в `C:\Users\Administrator\AppData\Local\Android\Sdk`.
 - `local.properties` создавать не нужно (env достаточно).
+- **Агентам с запретом системных путей** (скоуп только `E:\Work` / `E:\Android` / `E:\dev`) —
+  те же инструменты скопированы в разрешённые пути (2026-12-28), использовать их:
+  `JAVA_HOME='E:\dev\Java\jdk-17.0.2'`, `ANDROID_HOME='E:\Android\Sdk'` и обязательно
+  `GRADLE_USER_HOME='E:\dev\.gradle'` (иначе gradle полезет в кэш `C:\Users\…\.gradle`).
+  Кэш `E:\dev\.gradle` прогрет — зависимости качаются только при обновлении AGP.
 
 ### 1.3 Если агент работает из Git Bash, а не PowerShell
 
@@ -150,10 +155,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-installer.ps1
 иначе из `scripts\portable\README.txt`) + иконка `rat-next.ico` (ищется в `target\release\build`);
 (3) компиляция `scripts\installer.iss` через ISCC с `/DDateStamp=<дата> /DPayloadDir=…`.
 
-- ISCC ищется в `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`, затем
-  `C:\Program Files (x86)\Inno Setup 6\ISCC.exe` (первый путь на этой машине существует).
+- ISCC ищется по порядку: `E:\dev\Tools\InnoSetup6\ISCC.exe` (копия Inno Setup 6 в разрешённом
+  пути, 2026-12-28 — главный вариант для агентов с запретом системных путей), затем
+  `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`, затем `C:\Program Files (x86)\Inno Setup 6\ISCC.exe`.
 - Результат: `dist\rat-next-setup-<ГГГГ-ММ-ДД>.exe`.
-- Если окружение запрещает запуск ISCC из системного пути — **не обходить**, сообщить
+- Если окружение запрещает даже `E:\dev\Tools\InnoSetup6` — **не обходить**, сообщить
   владельцу; шаги 1–2 (сборка и payload) безопасны и остаются сделаны.
 
 ---
@@ -173,6 +179,11 @@ APK: `app\build\outputs\apk\debug\app-debug.apk` (~1 МБ). Первый зап�
 (`versionName "0.1.5"`, `versionCode 6` на 2026-12-28).
 
 Установка на устройство (если нужно): `adb -s <serial> install -r app\build\outputs\apk\debug\app-debug.apk`.
+
+Агентам с запретом системных путей: та же команда с переменными из §1.2
+(`JAVA_HOME='E:\dev\Java\jdk-17.0.2'`, `ANDROID_HOME='E:\Android\Sdk'`,
+`GRADLE_USER_HOME='E:\dev\.gradle'`). Проверено 2026-12-28: clean-сборка debug-APK
+проходит целиком из разрешённых путей (58 с), APK байт-в-байт совпадает.
 
 ---
 
@@ -198,7 +209,7 @@ $apksigner = Get-ChildItem "$env:ANDROID_HOME\build-tools" -Directory |
 & $apksigner verify --print-certs app\build\outputs\apk\release\app-release.apk
 ```
 
-⚠ На этой машине папка `E:\Work\VSC\_secrets\ratnext\` **пуста** (все 5 файлов отсутствуют).
+⚠ На этой машине папка `E:\Work\VSC\_secrets\ratnext\` **отсутствует** (2026-12-28).
 Подписать/выпустить не выйдет — секреты кладёт владелец (или задаёт `RAT_SECRETS`/`RAT_*`).
 
 ---
@@ -286,6 +297,14 @@ Compress-Archive -Path dist\linux\pkg\* -DestinationPath ("dist\linux\rat-relay-
 6. **`dist\` в .gitignore** — артефакты и логи не коммитятся; в коммит идут только исходники/скрипты/доки.
 7. **FFMPEG не найден** — проверить `E:\dev\Tools\ffmpeg-shared\…` или задать `FFMPEG_DIR` (§1.1).
 8. **devshell не dot-source** — линкер не найден. Всегда `. .\scripts\devshell.ps1` перед cargo.
+9. **Системные пути запрещены настройками доступа** (агент со скоупом только `E:\`) — инструменты
+   скопированы в разрешённые пути: ISCC → `E:\dev\Tools\InnoSetup6`, JDK 17 → `E:\dev\Java\jdk-17.0.2`,
+   Android SDK → `E:\Android\Sdk`, кэш gradle → `E:\dev\.gradle` (`GRADLE_USER_HOME`). Новый
+   запрещённый путь — не обходить: просить владельца положить копию в разрешённый корень.
+10. **gradlew из Git Bash** — переменные задавать явным `export` перед запуском; inline
+    `JAVA_HOME=… ./gradlew.bat` переменные теряет (проверено 2026-12-28), pipe `| tail`
+    съедает весь вывод до конца сборки. Фоновый запуск `.bat` может отчитаться кодом 1
+    при успешной сборке — верить логу (BUILD SUCCESSFUL), не коду возврата.
 
 ---
 

@@ -38,9 +38,12 @@ $ico = Get-ChildItem (Join-Path $rel 'build') -Recurse -Filter 'rat.ico' -ErrorA
 if ($ico) { Copy-Item $ico.FullName (Join-Path $payload 'rat-next.ico') -Force } else { Write-Warning 'rat.ico не найден' }
 
 Write-Host '== 3/3: сборка установщика ==' -ForegroundColor Cyan
-$iscc = Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'
+# Порядок: сначала копия в разрешённом пути (агенты с запретом системных путей, см. BUILD_GUIDE §5),
+# затем системные установки.
+$iscc = 'E:\dev\Tools\InnoSetup6\ISCC.exe'
+if (-not (Test-Path $iscc)) { $iscc = Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe' }
 if (-not (Test-Path $iscc)) { $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' }
-if (-not (Test-Path $iscc)) { throw 'ISCC.exe не найден — установи Inno Setup 6: winget install JRSoftware.InnoSetup' }
+if (-not (Test-Path $iscc)) { throw 'ISCC.exe не найден (E:\dev\Tools\InnoSetup6 и системные пути) — установи Inno Setup 6: winget install JRSoftware.InnoSetup' }
 & $iscc "/DDateStamp=$date" "/DPayloadDir=$payload" (Join-Path $root 'scripts\installer.iss')
 if ($LASTEXITCODE -ne 0) { throw "ISCC завершился с кодом $LASTEXITCODE" }
 $out = Join-Path $root "dist\rat-next-setup-$date.exe"
